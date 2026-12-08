@@ -32,6 +32,7 @@ export default function ChatPanel({
   onClose,
   closeButtonRef,
 }: Props) {
+  const [mode, setMode] = useState<"auto" | "text" | "html">("auto");
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<
     (ChatTurn & {
@@ -69,7 +70,7 @@ export default function ChatPanel({
     setBusy(true);
     setError("");
     try {
-      const answer = await askAboutGame(game, conversation, controller.signal);
+      const answer = await askAboutGame(game, conversation, controller.signal, mode);
       if (!controller.signal.aborted)
         setMessages((previous) => [
           ...previous,
@@ -153,6 +154,20 @@ export default function ChatPanel({
         )}
       </div>
       <form className="chat-composer" onSubmit={send}>
+        <div className="chat-format-options">
+          <label htmlFor="chat-format">Response format</label>
+          <select id="chat-format" value={mode} disabled={busy} onChange={event => setMode(event.target.value as typeof mode)}>
+            <option value="auto">Auto</option>
+            <option value="text">Text only</option>
+            <option value="html">Always HTML card</option>
+          </select>
+          <small>{mode === "html" ? "Request a custom visual card for every answer." : mode === "text" ? "Answer in text unless you use @html." : "Let KevAI choose the format. Start a message with @html to request a visual card."}</small>
+          <div className="chat-prompt-hints">
+            {["Compare both teams", "Show player statistics", "Create a matchup dashboard"].map(hint => (
+              <button key={hint} type="button" className="secondary" disabled={busy} onClick={() => { setDraft(hint); setMode("html"); }}>{hint}</button>
+            ))}
+          </div>
+        </div>
         <label htmlFor="game-message">Your message</label>
         <textarea
           id="game-message"

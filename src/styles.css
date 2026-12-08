@@ -421,3 +421,10 @@ button.game-card:focus-visible { outline: 3px solid #759c54; outline-offset: 4px
 .card-preview > p { font-size: 12px; }
 .preview-actions { display: flex; gap: 8px; align-items: center; }
 .preview-actions .primary { width: auto; padding: 10px 15px; height: auto; }
+
+.chat-format-options { display:grid; gap:6px; margin-bottom:10px; }
+.chat-format-options select { width:100%; padding:8px; border:1px solid currentColor; border-radius:8px; font:inherit; color:inherit; background:transparent; }
+.chat-format-options option { color:CanvasText; background:Canvas; }
+.chat-format-options small { opacity:.8; }
+.chat-prompt-hints { display:flex; flex-wrap:wrap; gap:6px; }
+.chat-prompt-hints button { font-size:12px; padding:5px 8px; }

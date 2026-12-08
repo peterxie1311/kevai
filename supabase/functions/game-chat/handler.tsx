@@ -82,7 +82,7 @@ export function createHandler({ env, fetch: fetcher }: Dependencies) {
         { error: "Add your OpenAI API key in API settings before using chat." },
         409,
       );
-    let body: { input?: unknown; game?: unknown };
+    let body: { input?: unknown; game?: unknown; responseMode?: unknown };
     try {
       const raw = await req.text();
       if (raw.length > 24_000)
@@ -115,6 +115,13 @@ export function createHandler({ env, fetch: fetcher }: Dependencies) {
     }
     if (messages.at(-1)?.role !== "user")
       return json({ error: "A user message is required." }, 400);
+    if (body.responseMode !== undefined && !["auto", "text", "html"].includes(body.responseMode as string))
+      return json({ error: "Invalid response format." }, 400);
+    const tagged = /^@html(?:\s|$)/i.test(messages.at(-1)!.content);
+    const mode = tagged ? "html" : body.responseMode ?? "auto";
+    const formatInstructions = mode === "html"
+      ? "For this turn the user explicitly requests an HTML card. Research as needed, then call create_html_card for the answer. Do not use the structured card tool. If facts are unavailable, explain the limitation in the card."
+      : mode === "text" ? "For this turn answer in plain text only; do not propose cards." : "";
     const game = body.game as Record<string, unknown> | undefined;
     if (
       !game ||
@@ -148,7 +155,7 @@ export function createHandler({ env, fetch: fetcher }: Dependencies) {
         signal: AbortSignal.any([req.signal, AbortSignal.timeout(55_000)]),
         body: JSON.stringify({
           model: credentials?.model || "gpt-6.2-astra",
-          instructions,
+          instructions: instructions + "\\n" + formatInstructions,
           input: [
             {
               role: "user",
@@ -156,7 +163,7 @@ export function createHandler({ env, fetch: fetcher }: Dependencies) {
             },
             ...messages,
           ],
-          tools: [{ type: "web_search" }, informationCardTool, htmlCardTool],
+          tools: mode === "text" ? [{ type: "web_search" }] : mode === "html" ? [{ type: "web_search" }, htmlCardTool] : [{ type: "web_search" }, informationCardTool, htmlCardTool],
           parallel_tool_calls: false,
           tool_choice: "auto",
           max_tool_calls: 2,

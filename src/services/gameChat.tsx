@@ -26,11 +26,13 @@ export async function askAboutGame(
   game: GameContext,
   conversation: ChatTurn[],
   signal?: AbortSignal,
+  responseMode: "auto" | "text" | "html" = "auto",
 ) {
   try {
     const response = await client.respond(
       {
         game,
+        responseMode,
         input: conversation
           .slice(-5)
           .map((turn, index, turns) => ({

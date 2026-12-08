@@ -1,6 +1,7 @@
 import { baseUrl, request } from "./http";
 export interface ChatRequest {
   model?: string;
+  responseMode?: "auto" | "text" | "html";
   game?: { title: string; startsAt: string; venue: string };
   input:
     | string
