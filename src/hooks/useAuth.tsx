@@ -15,8 +15,7 @@ export function useAuth() {
   const verify = useCallback(async () => {
     if (acting.current) return;
     const current = ++sequence.current;
-    setChecking(true);
-    setUser(null);
+    if (!userRef.current) setChecking(true);
     try {
       const validated = await auth.validateUser();
       if (mounted.current && current === sequence.current) setUser(validated);
@@ -40,7 +39,7 @@ export function useAuth() {
         setUser(null);
         setChecking(false);
       }
-      if (event === "TOKEN_REFRESHED")
+      if (event === "TOKEN_REFRESHED" || (event === "SIGNED_IN" && !userRef.current))
         setTimeout(() => {
           if (mounted.current) void verify();
         }, 0);

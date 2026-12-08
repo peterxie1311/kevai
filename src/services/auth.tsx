@@ -124,7 +124,7 @@ export function createAuthService(client: Pick<SupabaseClient, "auth">) {
       const { error } = await client.auth.signOut({ scope: "local" });
       if (error)
         throw new Error(
-          "You are locked out of this page, but server sign-out could not be confirmed. Close this tab to clear its in-memory session.",
+          "You are locked out of this page, but server sign-out could not be confirmed. Retry signing out or clear this site's browser data to remove the persisted session.",
         );
     },
     invalidate() {
@@ -133,13 +133,13 @@ export function createAuthService(client: Pick<SupabaseClient, "auth">) {
     },
   };
 }
-// Sessions live only in memory. Closing/reloading the page requires login again.
+// Supabase persists access and refresh tokens in browser storage and rotates them automatically.
 export const supabase = createClient(
   supabaseConfig.url,
   supabaseConfig.publishableKey,
   {
     auth: {
-      persistSession: false,
+      persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: false,
     },

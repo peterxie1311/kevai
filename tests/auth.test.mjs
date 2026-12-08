@@ -55,3 +55,15 @@ test('signup handles rate limit and server password policy failures',async()=>{
  const {service}=setup({signUp:async()=>({data:{},error})});await assert.rejects(service.createAccount('p@example.test','password','password'),pattern);assert.equal(await service.getAccessToken(),undefined);
  }
 });
+
+test('a fresh auth service restores a persisted session without password login',async()=>{
+ const {service,calls}=setup();
+ assert.equal((await service.validateUser()).id,user.id);
+ assert.equal(await service.getAccessToken(),'session-token');
+ assert.equal(calls.length,0);
+});
+test('a missing persisted session requires sign in',async()=>{
+ const {service}=setup({getSession:async()=>({data:{session:null},error:null})});
+ assert.equal(await service.validateUser(),null);
+ assert.equal(await service.getAccessToken(),undefined);
+});
