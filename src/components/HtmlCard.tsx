@@ -1,0 +1,24 @@
+import type { CardData } from "../types/informationCards";
+
+// Treat all generated content as hostile. The CSP is parsed before any model content.
+export function htmlCardDocument(content: NonNullable<CardData["html"]>) {
+  const template = document.createElement("template");
+  template.innerHTML = content.markup;
+  const doc = template.content;
+  doc.querySelectorAll("template, script, iframe, frame, object, embed, meta, base, link, form, a, area, foreignObject, animate, set, animateMotion, animateTransform").forEach(node => node.remove());
+  for (const node of doc.querySelectorAll("*")) {
+    for (const attr of Array.from(node.attributes)) {
+      if (/^on/i.test(attr.name) || /^(href|xlink:href|src|srcset|action|formaction|ping|poster|background|data)$/i.test(attr.name)) {
+        if (attr.name === "src" && /^data:image\/(png|jpeg|gif|webp);base64,/i.test(attr.value)) continue;
+        if (/^(href|xlink:href)$/i.test(attr.name) && attr.value.startsWith("#")) continue;
+        node.removeAttribute(attr.name);
+      }
+    }
+  }
+  const markup = template.innerHTML;
+  const css = content.css.replace(/<\/style/gi, "<\\/style");
+  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html{color-scheme:light dark}body{margin:0;padding:12px;font:14px system-ui,sans-serif;overflow-wrap:anywhere}*{box-sizing:border-box}svg,img{max-width:100%}</style><style>${css}</style></head><body>${markup}</body></html>`;
+}
+export default function HtmlCard({ title, content }: { title: string; content: NonNullable<CardData["html"]> }) {
+  return <iframe title={title} sandbox="" referrerPolicy="no-referrer" srcDoc={htmlCardDocument(content)} style={{width:"100%",height:content.height,border:0,display:"block"}} />;
+}

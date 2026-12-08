@@ -1,4 +1,5 @@
 export interface CardData {
+  html?: { markup: string; css: string; height: number };
   title: string;
   body: string;
   sources: { title: string; url: string }[];
@@ -28,7 +29,7 @@ function url(value: unknown): value is string {
     return false;
   }
 }
-/** Only JSON data is accepted: never JSX, HTML, executable code or database commands. */
+/** Validate JSON card data; HTML is untrusted and must only render in an isolated frame. */
 export function validateCard(value: unknown): CardData {
   if (
     !value ||
@@ -87,9 +88,12 @@ export function validateCard(value: unknown): CardData {
       ))
   )
     throw new Error("Invalid card graph.");
-  if (!c.body.trim() && !c.images.length && !c.table && !c.graph)
+  if (c.html !== undefined && (!c.html || !string(c.html.markup, 16000) || !c.html.markup.trim() || !string(c.html.css, 6000) || !Number.isInteger(c.html.height) || c.html.height < 120 || c.html.height > 1600))
+    throw new Error("Invalid HTML card.");
+  if (!c.html && !c.body.trim() && !c.images.length && !c.table && !c.graph)
     throw new Error("The card has no content.");
   return {
+    ...(c.html ? { html: { markup: c.html.markup, css: c.html.css, height: c.html.height } } : {}),
     title: c.title,
     body: c.body,
     sources: c.sources,

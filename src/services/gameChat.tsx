@@ -50,12 +50,12 @@ export async function askAboutGame(
             .filter(
               (item) =>
                 item.type === "function_call" &&
-                item.name === "propose_information_card",
+                (item.name === "propose_information_card" || item.name === "create_html_card"),
             )
             .slice(0, 3)
             .map((item) => ({
               id: crypto.randomUUID(),
-              card: validateCard(JSON.parse(item.arguments || "{}")),
+              card: parseCard(item.name, item.arguments || "{}"),
             }));
     const text =
       responseText(response) ||
@@ -81,4 +81,10 @@ export async function askAboutGame(
     }
     throw error;
   }
+}
+
+function parseCard(name: string | undefined, args: string) {
+  const value = JSON.parse(args);
+  if (name !== "create_html_card") return validateCard(value);
+  return validateCard({title: value.title, body: "", sources: value.sources, images: [], table: null, graph: null, html: {markup: value.html, css: value.css, height: value.height}});
 }

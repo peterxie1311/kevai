@@ -11,3 +11,5 @@ test('accepts bounded JSON cards including tables and sourced numeric graph poin
 test('rejects executable URLs, malformed tables, non-finite graphs and oversized cards',()=>{
  for(const value of [{...card,sources:[{title:'bad',url:'javascript:alert(1)'}]},{...card,images:[{src:'http://example.test/image',alt:'bad',caption:''}]},{...card,table:{columns:['A'],rows:[['a','b']]}},{...card,graph:{label:'bad',points:[{label:'a',value:Infinity}]}},{...card,body:'x'.repeat(9000)}]) assert.throws(()=>validateCard(value));
 });
+
+test('HTML cards survive validation and legacy cards remain compatible',()=>{const c={...card,body:'',html:{markup:'<svg></svg>',css:'svg{width:100%}',height:300}};assert.deepEqual(validateCard(c),c);for(const html of [{...c.html,height:0},{...c.html,markup:'x'.repeat(16001)},{...c.html,css:123}])assert.throws(()=>validateCard({...c,html}));});

@@ -52,3 +52,17 @@ export const informationCardTool = {
     },
   }),
 };
+
+export const htmlCardTool = {
+  type: "function",
+  name: "create_html_card",
+  description: "Propose a custom HTML/CSS information card for user approval. Use for rich layouts, dashboards, SVG charts or custom tables. Use verified facts only, cite sources, label units and dates. No scripts, external assets, forms, links inside markup, or network access. Use responsive HTML fragments and inline SVG. Keep markup under 16000 characters, CSS under 6000, and combined payload under 25000. Height in pixels from 120 to 1600.",
+  strict: true,
+  parameters: object({
+    title: text,
+    html: text,
+    css: text,
+    height: { type: "integer" },
+    sources: { type: "array", items: object({ title: text, url: text }) },
+  }),
+};

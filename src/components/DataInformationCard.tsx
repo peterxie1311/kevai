@@ -1,3 +1,4 @@
+import HtmlCard from "./HtmlCard";
 import InformationCard from "./InformationCard";
 import type { CardData } from "../types/informationCards";
 export default function DataInformationCard({ card }: { card: CardData }) {
@@ -19,6 +20,7 @@ export default function DataInformationCard({ card }: { card: CardData }) {
       images={card.images}
       graph={card.graph ?? undefined}
     >
+      {card.html && <HtmlCard title={card.title} content={card.html} />}
       {card.body && <p className="card-body">{card.body}</p>}
       {card.sources.length > 0 && (
         <div className="card-sources">
