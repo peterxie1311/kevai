@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import Brand from "../components/Brand";
 import GameCard from "../components/GameCard";
-import GameDetailsPage from "./GameDetailsPage";
-import SettingsPage from "./SettingsPage";
 import {
   getUpcomingGames,
   type GameSchedule,
@@ -11,12 +9,14 @@ import {
 export default function DashboardPage({
   email,
   onLogout,
+  onSelectGame,
+  onSettings,
 }: {
   email: string;
   onLogout: () => void;
+  onSelectGame: (game: ScheduledGame) => void;
+  onSettings: () => void;
 }) {
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [selectedGame, setSelectedGame] = useState<ScheduledGame | null>(null);
   const [schedule, setSchedule] = useState<GameSchedule>();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -50,26 +50,13 @@ export default function DashboardPage({
     if (!groups.has(label)) groups.set(label, []);
     groups.get(label)!.push(game);
   }
-  if (settingsOpen)
-    return <SettingsPage onBack={() => setSettingsOpen(false)} />;
-
-  if (selectedGame)
-    return (
-      <GameDetailsPage
-        game={selectedGame}
-        onBack={() => setSelectedGame(null)}
-        onLogout={onLogout}
-        onSettings={() => setSettingsOpen(true)}
-      />
-    );
-
   return (
     <section className="dashboard games-dashboard">
       <header>
         <Brand />
         <div className="dashboard-account">
           <span>{email}</span>
-          <button className="secondary" onClick={() => setSettingsOpen(true)}>
+          <button className="secondary" onClick={onSettings}>
             API settings
           </button>
           <button className="secondary" onClick={onLogout}>
@@ -132,7 +119,7 @@ export default function DashboardPage({
                   <GameCard
                     key={game.id}
                     game={game}
-                    onSelect={setSelectedGame}
+                    onSelect={onSelectGame}
                   />
                 ))}
               </div>
