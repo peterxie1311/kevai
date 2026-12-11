@@ -6,8 +6,8 @@ export function htmlCardDocument(content: NonNullable<CardData["html"]>) {
   template.innerHTML = content.markup;
   const doc = template.content;
   doc.querySelectorAll("template, script, iframe, frame, object, embed, meta, base, link, form, a, area, foreignObject, animate, set, animateMotion, animateTransform").forEach(node => node.remove());
-  for (const node of doc.querySelectorAll("*")) {
-    for (const attr of Array.from(node.attributes)) {
+  for (const node of Array.from(doc.querySelectorAll("*"))) {
+    for (const attr of Array.from<Attr>(node.attributes)) {
       if (/^on/i.test(attr.name) || /^(href|xlink:href|src|srcset|action|formaction|ping|poster|background|data)$/i.test(attr.name)) {
         if (attr.name === "src" && /^data:image\/(png|jpeg|gif|webp);base64,/i.test(attr.value)) continue;
         if (/^(href|xlink:href)$/i.test(attr.name) && attr.value.startsWith("#")) continue;
