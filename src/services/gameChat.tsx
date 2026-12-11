@@ -56,7 +56,7 @@ export async function askAboutGame(
             )
             .slice(0, 3)
             .map((item) => ({
-              id: crypto.randomUUID(),
+              id: createCardId(),
               card: parseCard(item.name, item.arguments || "{}"),
             }));
     const text =
@@ -89,4 +89,13 @@ function parseCard(name: string | undefined, args: string) {
   const value = JSON.parse(args);
   if (name !== "create_html_card") return validateCard(value);
   return validateCard({title: value.title, body: "", sources: value.sources, images: [], table: null, graph: null, html: {markup: value.html, css: value.css, height: value.height}});
+}
+
+// UUID v4 using secure random bytes, including on HTTP origins.
+function createCardId(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+  return [hex.slice(0,8), hex.slice(8,12), hex.slice(12,16), hex.slice(16,20), hex.slice(20)].join("-");
 }
