@@ -15,9 +15,24 @@ export function htmlCardDocument(content: NonNullable<CardData["html"]>) {
       }
     }
   }
+  for (const table of Array.from(doc.querySelectorAll("table"))) {
+    const wrapper = document.createElement("div");
+    wrapper.style.cssText = "max-width:100%;overflow-x:auto;min-width:0;";
+    table.before(wrapper);
+    wrapper.append(table);
+  }
   const markup = template.innerHTML;
   const css = content.css.replace(/<\/style/gi, "<\\/style");
-  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html{color-scheme:light dark}body{margin:0;padding:12px;font:14px system-ui,sans-serif;overflow-wrap:anywhere}*{box-sizing:border-box}svg,img{max-width:100%}</style><style>${css}</style></head><body>${markup}</body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html{color-scheme:light dark}body{margin:0;padding:12px;font:14px system-ui,sans-serif;overflow-wrap:break-word}*{box-sizing:border-box}svg,img{max-width:100%}</style><style>${css}</style><style>
+html,body{max-width:100%;overflow-x:auto}
+body{min-width:0!important;width:auto!important;overflow-wrap:break-word!important}
+body > *{max-width:100%!important;min-width:0!important}
+img,svg,canvas{max-width:100%!important;height:auto}
+table{table-layout:auto!important;width:100%!important;min-width: min(520px, 100vw)!important}
+th,td{word-break:normal!important;overflow-wrap:normal!important;white-space:normal!important;min-width:70px}
+@media(max-width:600px){body{padding:8px!important} table{min-width:520px!important}}
+@media(prefers-color-scheme:dark){html,body{background:#202823;color:#e0eadc}}
+</style></head><body>${markup}</body></html>`;
 }
 export default function HtmlCard({ title, content }: { title: string; content: NonNullable<CardData["html"]> }) {
   return <iframe title={title} sandbox="" referrerPolicy="no-referrer" srcDoc={htmlCardDocument(content)} style={{width:"100%",height:content.height,border:0,display:"block"}} />;
