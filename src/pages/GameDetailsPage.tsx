@@ -1,3 +1,4 @@
+import { supabase } from "../services/auth";
 import DataInformationCard from "../components/DataInformationCard";
 import { loadInformationCards } from "../services/informationCards";
 import type { SavedCard } from "../types/informationCards";
@@ -20,6 +21,22 @@ export default function GameDetailsPage({
   onSettings,
 }: Props) {
   const [savedCards, setSavedCards] = useState<SavedCard[]>([]);
+  const [deleteTarget, setDeleteTarget] = useState<SavedCard | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const deleteDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { if (deleteTarget && !deleteDialog.current?.open) deleteDialog.current?.showModal(); }, [deleteTarget]);
+  function cancelDelete() { deleteDialog.current?.close(); setDeleteTarget(null); setDeleteError(""); }
+  async function confirmDelete() {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true); setDeleteError("");
+    try {
+      const {data,error} = await supabase.from("user_information_cards").delete().eq("id",deleteTarget.id).select("id");
+      if (error || !data?.length) throw new Error("Unable to delete card. Please try again.");
+      setSavedCards(previous => previous.filter(card => card.id !== deleteTarget.id));
+      cancelDelete();
+    } catch { setDeleteError("Unable to delete card. Please try again."); } finally { setDeleting(false); }
+  }
   const [cardError, setCardError] = useState("");
   const [reloadCards, setReloadCards] = useState(0);
   const [chatOpen, setChatOpen] = useState(() => window.innerWidth > 1100);
@@ -142,7 +159,10 @@ export default function GameDetailsPage({
           )}
           <div className="information-grid">
             {savedCards.map((card) => (
-              <DataInformationCard key={card.id} card={card.card} />
+              <div key={card.id} style={{minWidth:0,display:"grid",gap:8,alignContent:"start"}}>
+                <div style={{display:"flex",justifyContent:"flex-end"}}><button type="button" className="secondary" aria-label={`Delete ${card.card.title}`} onClick={() => {setDeleteError("");setDeleteTarget(card);}}>Delete card</button></div>
+                <DataInformationCard card={card.card} />
+              </div>
             ))}
             <InformationCard title="Game information">
               <dl className="game-facts">
@@ -203,6 +223,15 @@ export default function GameDetailsPage({
           </div>
         </main>
       </section>
+      <dialog ref={deleteDialog} aria-labelledby="delete-card-title" onCancel={event => {event.preventDefault(); if (!deleting) cancelDelete();}} style={{width:"min(420px, 90vw)",borderRadius:18,padding:24,background:"Canvas",color:"CanvasText",border:"1px solid color-mix(in srgb, CanvasText 20%, transparent)"}}>
+        <h2 id="delete-card-title">Are you sure?</h2>
+        <p>Delete “{deleteTarget?.card.title}”? This permanently removes the saved card from your dashboard.</p>
+        {deleteError && <p role="alert">{deleteError}</p>}
+        <div style={{display:"flex",justifyContent:"flex-end",gap:10,flexWrap:"wrap"}}>
+          <button type="button" className="secondary" autoFocus disabled={deleting} onClick={cancelDelete}>Cancel</button>
+          <button type="button" disabled={deleting} onClick={() => void confirmDelete()}>{deleting ? "Deleting…" : "Delete card"}</button>
+        </div>
+      </dialog>
       <ChatPanel
         gameTitle={title}
         game={{
