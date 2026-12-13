@@ -46,6 +46,7 @@ export default function ChatPanel({
   const [chatId, setChatId] = useState("");
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [historySearch, setHistorySearch] = useState("");
+  const [sidebarOpen,setSidebarOpen] = useState(() => window.innerWidth >= 1000);
   const gameKey = game.gameKey || game.gameId || game.title;
   async function refreshHeaders() {
     const {data,error} = await supabase.from("user_chat_headers").select("id,title").eq("game_key",gameKey).order("updated_at",{ascending:false});
@@ -149,38 +150,35 @@ export default function ChatPanel({
   }
   return (
     <aside className="game-chat" hidden={hidden} aria-label="Game chat">
-      <div className="chat-heading">
-        <div>
-          <p className="eyebrow">YOUR GAME COMPANION</p>
-          <h2>Game chat</h2>
+      <div className="kev-chat-shell">
+      {sidebarOpen && <button type="button" className="kev-chat-scrim" aria-label="Hide history" onClick={()=>setSidebarOpen(false)} />}
+      <nav className="kev-chat-sidebar" hidden={!sidebarOpen} aria-label="Conversation history">
+        <div className="kev-chat-brand"><strong>KevAI</strong><button type="button" aria-label="Hide history" onClick={()=>setSidebarOpen(false)}>‹</button></div>
+        <button type="button" className="kev-new-chat" disabled={busy || loadingHistory} onClick={()=>{setChatId("");setMessages([]);setDraft("");setError("");if(window.innerWidth<1000)setSidebarOpen(false);}}>＋ New chat</button>
+        <input aria-label="Search chats" placeholder="Search chats" value={historySearch} onChange={e=>setHistorySearch(e.target.value)} />
+        <p className="eyebrow">YOUR CHATS</p>
+        <div className="kev-history-list">
+        {headers.filter(h=>h.title.toLowerCase().includes(historySearch.toLowerCase())).map(h=><button type="button" key={h.id} aria-current={h.id===chatId?"true":undefined} disabled={busy || loadingHistory} onClick={()=>{void openChat(h.id);if(window.innerWidth<1000)setSidebarOpen(false);}} title={h.title}>{h.title}</button>)}
+        {!headers.length && <small>No conversations yet</small>}
         </div>
-        <button
-          ref={closeButtonRef}
-          className="chat-close"
-          aria-label="Close chat"
-          onClick={onClose}
-        >
-          ×
-        </button>
-      </div>
-      <p className="chat-context">{gameTitle}</p>
-      <div style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:8}}>
-        <button type="button" className="secondary" disabled={busy || loadingHistory} onClick={()=>{setChatId("");setMessages([]);setDraft("");setError("");}}>+ New chat</button>
-        <input aria-label="Search chats" placeholder="Search chats" value={historySearch} onChange={e=>setHistorySearch(e.target.value)} style={{minWidth:0,flex:"1 1 100px"}} />
-        <select aria-label="Chat history" value={chatId} disabled={busy || loadingHistory} onChange={e=>{if(e.target.value) void openChat(e.target.value);}} style={{width:"100%"}}>
-          <option value="" disabled>New conversation</option>
-          {headers.filter(h=>h.id===chatId || h.title.toLowerCase().includes(historySearch.toLowerCase())).map(h=><option key={h.id} value={h.id}>{h.title}</option>)}
-        </select>
-      </div>
+      </nav>
+      <section className="kev-chat-main">
+      <header className="kev-chat-top">
+        <button type="button" className="kev-icon-button" aria-label="Toggle chat history" aria-expanded={sidebarOpen} onClick={()=>setSidebarOpen(v=>!v)}>☰</button>
+        <div className="kev-chat-title"><strong>KevAI</strong><small>{gameTitle}</small></div>
+        <button ref={closeButtonRef} className="chat-close" aria-label="Close chat" onClick={onClose}>×</button>
+      </header>
       <div ref={log} className="chat-messages" role="log" aria-live="polite">
-        <div className="chat-intro">
+        {!messages.length && !loadingHistory && <div className="chat-intro">
           <span aria-hidden="true">✦</span>
-          <h3>A place for your game questions.</h3>
+          <h3>What would you like to know?</h3>
           <p>
             Ask about injuries, lineups, or the latest team news. Web search is
             available for current information, with clickable sources.
           </p>
-        </div>
+          <div className="chat-prompt-hints">{["Compare both teams","Show player statistics","Create a matchup dashboard"].map(hint=><button key={hint} type="button" className="secondary" onClick={()=>{setDraft(hint);setMode("html");}}>{hint}</button>)}</div>
+        </div>}
+        {loadingHistory && <p role="status" className="chat-progress">Loading conversation…</p>}
         {messages.map((message, index) => (
           <div className={`chat-message ${message.role}`} key={index}>
             <span>{message.role === "user" ? "You" : "KevAI"}</span>
@@ -207,42 +205,15 @@ export default function ChatPanel({
         )}
       </div>
       <form className="chat-composer" onSubmit={send}>
-        <div className="chat-format-options">
-          <label htmlFor="chat-format">Response format</label>
-          <select id="chat-format" value={mode} disabled={busy} onChange={event => setMode(event.target.value as typeof mode)}>
-            <option value="auto">Auto</option>
-            <option value="text">Text only</option>
-            <option value="html">Always HTML card</option>
+        <div className="kev-composer-box">
+        <textarea id="game-message" aria-label="Your message" rows={2} maxLength={4000} placeholder="Ask anything about this game…" value={draft} onChange={event=>setDraft(event.target.value)} />
+        <div className="kev-composer-toolbar">
+          <select aria-label="Response format" value={mode} disabled={busy} onChange={event=>setMode(event.target.value as typeof mode)}>
+            <option value="auto">Auto</option><option value="text">Text only</option><option value="html">HTML card</option>
           </select>
-          <small>{mode === "html" ? "Request a custom visual card for every answer." : mode === "text" ? "Answer in text unless you use @html." : "Let KevAI choose the format. Start a message with @html to request a visual card."}</small>
-          <div className="chat-prompt-hints">
-            {["Compare both teams", "Show player statistics", "Create a matchup dashboard"].map(hint => (
-              <button key={hint} type="button" className="secondary" disabled={busy} onClick={() => { setDraft(hint); setMode("html"); }}>{hint}</button>
-            ))}
-          </div>
+          {busy ? <button type="button" className="kev-send" aria-label="Stop response" onClick={stop}>■</button> : <button className="kev-send" disabled={loadingHistory || !draft.trim()} type="submit" aria-label="Send message">↑</button>}
         </div>
-        <label htmlFor="game-message">Your message</label>
-        <textarea
-          id="game-message"
-          rows={3}
-          maxLength={4000}
-          placeholder="Ask about this matchup…"
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-        />
-        <button
-          className="primary"
-          disabled={busy || loadingHistory || !draft.trim()}
-          type="submit"
-        >
-          {busy ? "Researching…" : "Send message"}{" "}
-          <span aria-hidden="true">↗</span>
-        </button>
-        {busy && (
-          <button type="button" className="text-button" onClick={stop}>
-            Stop response
-          </button>
-        )}
+        </div>
         {error && (
           <p className="chat-error" role="alert">
             {error}
@@ -253,6 +224,8 @@ export default function ChatPanel({
           updates.
         </p>
       </form>
+      </section>
+      </div>
     </aside>
   );
 }
