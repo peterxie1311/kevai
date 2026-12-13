@@ -7,6 +7,7 @@ interface Column {
 interface Props {
   title: string;
   children?: ReactNode;
+  action?: ReactNode;
   table?: { columns: Column[]; rows: Record<string, ReactNode>[] };
   images?: { src: string; alt: string; caption?: string }[];
   graph?: { label: string; points: { label: string; value: number }[] };
@@ -16,6 +17,7 @@ interface Props {
 export default function InformationCard({
   title,
   children,
+  action,
   table,
   images,
   graph,
@@ -34,7 +36,7 @@ export default function InformationCard({
 
   return (
     <section className="information-card" aria-labelledby={headingId}>
-      <h2 id={headingId}>{title}</h2>
+      <div className="information-card-heading"><h2 id={headingId}>{title}</h2>{action}</div>
       {children}
       {images && (
         <div className="information-images">
