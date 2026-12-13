@@ -39,6 +39,13 @@ export function htmlCardDocument(content: NonNullable<CardData["html"]>) {
     table.before(wrapper);
     wrapper.append(table);
   }
+  // Raw web citation tokens are not resolvable inside a sandboxed card.
+  // Keep the separate card sources list intact.
+  const walker = document.createTreeWalker(doc, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    node.nodeValue = (node.nodeValue || "").replace(/[\u0020\t]*\uE200cite\uE202turn\d+(?:search|news|view|fetch)\d+(?:\uE202turn\d+(?:search|news|view|fetch)\d+)*\uE201/g, "");
+  }
   const markup = template.innerHTML;
   const css = content.css.replace(/<\/style/gi, "<\\/style");
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: https://cdn.nba.com/headshots/nba/; script-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html{color-scheme:light dark}body{margin:0;padding:12px;font:14px system-ui,sans-serif;overflow-wrap:break-word}*{box-sizing:border-box}svg,img{max-width:100%}</style><style>${css}</style><style>
