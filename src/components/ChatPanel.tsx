@@ -150,9 +150,9 @@ export default function ChatPanel({
   }
   return (
     <aside className="game-chat" hidden={hidden} aria-label="Game chat">
-      <div className="kev-chat-shell">
-      {sidebarOpen && <button type="button" className="kev-chat-scrim" aria-label="Hide history" onClick={()=>setSidebarOpen(false)} />}
-      <nav className="kev-chat-sidebar" hidden={!sidebarOpen} aria-label="Conversation history">
+      <div className={`kev-chat-shell ${sidebarOpen ? "history-open" : "history-closed"}`}>
+      <button type="button" className="kev-chat-scrim" aria-label="Hide history" tabIndex={sidebarOpen ? 0 : -1} onClick={()=>setSidebarOpen(false)} />
+      <nav className="kev-chat-sidebar" aria-hidden={!sidebarOpen} inert={!sidebarOpen} aria-label="Conversation history">
         <div className="kev-chat-brand"><strong>KevAI</strong><button type="button" aria-label="Hide history" onClick={()=>setSidebarOpen(false)}>‹</button></div>
         <button type="button" className="kev-new-chat" disabled={busy || loadingHistory} onClick={()=>{setChatId("");setMessages([]);setDraft("");setError("");if(window.innerWidth<1000)setSidebarOpen(false);}}>＋ New chat</button>
         <input aria-label="Search chats" placeholder="Search chats" value={historySearch} onChange={e=>setHistorySearch(e.target.value)} />
