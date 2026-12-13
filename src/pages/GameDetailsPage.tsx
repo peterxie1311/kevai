@@ -22,7 +22,7 @@ export default function GameDetailsPage({
   const [savedCards, setSavedCards] = useState<SavedCard[]>([]);
   const [cardError, setCardError] = useState("");
   const [reloadCards, setReloadCards] = useState(0);
-  const [chatOpen, setChatOpen] = useState(() => window.innerWidth > 700);
+  const [chatOpen, setChatOpen] = useState(() => window.innerWidth > 1100);
   const reopenButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
