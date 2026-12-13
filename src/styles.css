@@ -1,7 +1,7 @@
 .text-button{
   border:0;
   background:transparent;
-  color:#244f37;
+  color:var(--theme-color-244f37, #244f37);
   font-size:inherit;
   font-weight:650;
   padding:4px;
@@ -11,8 +11,8 @@
     box-sizing:border-box}
     body{
       margin:0;
-      background:#fafaf7;
-      color:#1c2520;
+      background:var(--theme-background-fafaf7, #fafaf7);
+      color:var(--theme-color-1c2520, #1c2520);
       font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
       button,input{
         font:inherit}
@@ -56,7 +56,7 @@
                             .brand i{
                               width:8px;
                               height:8px;
-                              background:#c3e587;
+                              background:var(--theme-background-c3e587, #c3e587);
                               border-radius:50%;
                               margin:10px 0 0 5px}
                               .pitch{
@@ -113,10 +113,10 @@
                                                 padding:8px 8px 0 0;
                                                 font-size:9px;
                                                 letter-spacing:1.5px;
-                                                color:#a7bea9}
+                                                color:var(--theme-color-a7bea9, #a7bea9)}
                                                 .aside-footer{
                                                   font-size:10px;
-                                                  color:#a7bea9;
+                                                  color:var(--theme-color-a7bea9, #a7bea9);
                                                   letter-spacing:.5px;
                                                   margin:38px 0 0}
                                                   .form-side{
@@ -129,7 +129,7 @@
                                                       width:100%;
                                                       max-width:360px}
                                                       .login-card .eyebrow{
-                                                        color:#6b8466}
+                                                        color:var(--theme-color-6b8466, #6b8466)}
                                                         h2{
                                                           font-size:31px;
                                                           letter-spacing:-1px;
@@ -137,7 +137,7 @@
                                                           margin:17px 0 9px}
                                                           .muted{
                                                             font-size:14px;
-                                                            color:#798079;
+                                                            color:var(--theme-color-798079, #798079);
                                                             line-height:1.6;
                                                             margin:0}
                                                             form{
@@ -150,14 +150,14 @@
                                                                 input{
                                                                   width:100%;
                                                                   height:49px;
-                                                                  border:1px solid #daddd4;
-                                                                  background:#fff;
+                                                                  border:1px solid var(--theme-border-daddd4, #daddd4);
+                                                                  background:var(--theme-background-ffffff, #fff);
                                                                   border-radius:7px;
                                                                   padding:0 14px;
-                                                                  color:#263a2d;
+                                                                  color:var(--theme-color-263a2d, #263a2d);
                                                                   font-size:13px}
                                                                   input::placeholder{
-                                                                    color:#a2a69e}
+                                                                    color:var(--theme-color-a2a69e, #a2a69e)}
                                                                     .password-heading{
                                                                       margin-top:22px}
                                                                       .password-field{
@@ -172,11 +172,11 @@
                                                                             border:0;
                                                                             background:transparent;
                                                                             font-size:11px;
-                                                                            color:#6e776c;
+                                                                            color:var(--theme-color-6e776c, #6e776c);
                                                                             padding:8px}
                                                                             .message{
                                                                               font-size:12px;
-                                                                              color:#a33931;
+                                                                              color:var(--theme-color-a33931, #a33931);
                                                                               line-height:1.5;
                                                                               min-height:18px;
                                                                               margin:12px 0}
@@ -200,13 +200,13 @@
                                                                                     .account-help{
                                                                                       font-size:11px;
                                                                                       line-height:1.8;
-                                                                                      color:#81867e;
+                                                                                      color:var(--theme-color-81867e, #81867e);
                                                                                       text-align:center;
                                                                                       padding:26px 12px;
-                                                                                      border-bottom:1px solid #e8e9e1}
+                                                                                      border-bottom:1px solid var(--theme-border-bottom-e8e9e1, #e8e9e1)}
                                                                                       .secure-note{
                                                                                         text-align:center;
-                                                                                        color:#93988d;
+                                                                                        color:var(--theme-color-93988d, #93988d);
                                                                                         font-size:10px;
                                                                                         margin-top:23px}
                                                                                         .form-side footer{
@@ -218,7 +218,7 @@
                                                                                           justify-content:space-between;
                                                                                           font-size:8px;
                                                                                           letter-spacing:1.8px;
-                                                                                          color:#969b90}
+                                                                                          color:var(--theme-color-969b90, #969b90)}
                                                                                           .dashboard{
                                                                                             padding:35px 6vw;
                                                                                             min-height:100vh}
@@ -227,11 +227,11 @@
                                                                                               justify-content:space-between;
                                                                                               align-items:center}
                                                                                               .secondary{
-                                                                                                border:1px solid #daddd4;
+                                                                                                border:1px solid var(--theme-border-daddd4, #daddd4);
                                                                                                 border-radius:6px;
                                                                                                 padding:10px 16px;
                                                                                                 background:transparent;
-                                                                                                color:#244f37;
+                                                                                                color:var(--theme-color-244f37, #244f37);
                                                                                                 font-size:12px}
                                                                                                 .dashboard main{
                                                                                                   max-width:850px;
@@ -242,8 +242,8 @@
                                                                                                       display:flex;
                                                                                                       gap:20px;
                                                                                                       padding:28px;
-                                                                                                      border:1px solid #dce3d3;
-                                                                                                      background:#f0f4e9;
+                                                                                                      border:1px solid var(--theme-border-dce3d3, #dce3d3);
+                                                                                                      background:var(--theme-background-f0f4e9, #f0f4e9);
                                                                                                       border-radius:12px;
                                                                                                       margin-top:45px}
                                                                                                       .welcome-panel h2{
@@ -253,7 +253,7 @@
                                                                                                         .welcome-panel p{
                                                                                                           font-size:13px;
                                                                                                           line-height:1.7;
-                                                                                                          color:#6d7969;
+                                                                                                          color:var(--theme-color-6d7969, #6d7969);
                                                                                                           margin:0}
                                                                                                           .live-dot{
                                                                                                             background:#648c48;
@@ -267,7 +267,7 @@
                                                                                                               display:grid;
                                                                                                               place-items:center;
                                                                                                               font-size:14px;
-                                                                                                              color:#6b8466}
+                                                                                                              color:var(--theme-color-6b8466, #6b8466)}
                                                                                                               @media(min-width:1450px){
                                                                                                                 .intro{
                                                                                                                   padding-left:90px}
@@ -312,29 +312,29 @@
 .games-dashboard { padding: 32px 5vw; }
 .games-dashboard main { max-width: 1240px; margin: 64px auto; }
 .dashboard-account { display: flex; align-items: center; gap: 20px; }
-.dashboard-account > span { color: #798079; font-size: 12px; }
+.dashboard-account > span { color: var(--theme-color-798079, #798079); font-size: 12px; }
 .schedule-heading { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 45px; }
 .schedule-heading h1 { font-size: 60px; margin: 16px 0; }
 .schedule-heading > button { flex-shrink: 0; }
 .game-day { margin-bottom: 38px; }
 .game-day > h2 { font-size: 17px; letter-spacing: -.3px; margin: 0 0 18px; display: flex; align-items: center; gap: 16px; }
-.game-day > h2 > span { font-size: 11px; font-weight: 400; color: #868d81; letter-spacing: 0; }
+.game-day > h2 > span { font-size: 11px; font-weight: 400; color: var(--theme-color-868d81, #868d81); letter-spacing: 0; }
 .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
-.game-card { aspect-ratio: 1; display: flex; flex-direction: column; padding: 22px; border: 1px solid #dfe4d8; border-radius: 15px; background: #fff; box-shadow: 0 3px 12px #173b2c04; }
-.game-card-top { display: flex; justify-content: space-between; gap: 10px; font-size: 9px; color: #7c8778; }
-.game-card-top > span { font-weight: 650; color: #416349; letter-spacing: .6px; }
+.game-card { aspect-ratio: 1; display: flex; flex-direction: column; padding: 22px; border: 1px solid var(--theme-border-dfe4d8, #dfe4d8); border-radius: 15px; background: var(--theme-background-ffffff, #fff); box-shadow: 0 3px 12px #173b2c04; }
+.game-card-top { display: flex; justify-content: space-between; gap: 10px; font-size: 9px; color: var(--theme-color-7c8778, #7c8778); }
+.game-card-top > span { font-weight: 650; color: var(--theme-color-416349, #416349); letter-spacing: .6px; }
 .matchup { display: flex; align-items: center; justify-content: center; gap: 10px; flex: 1; padding: 15px 0; }
 .game-team { flex: 1; min-width: 0; text-align: center; }
-.team-emblem { height: 62px; width: 62px; display: grid; place-items: center; background: #f1f5ed; border-radius: 50%; margin: 0 auto 12px; color: #244f37; font-weight: 700; font-size: 17px; }
+.team-emblem { height: 62px; width: 62px; display: grid; place-items: center; background: var(--theme-background-f1f5ed, #f1f5ed); border-radius: 50%; margin: 0 auto 12px; color: var(--theme-color-244f37, #244f37); font-weight: 700; font-size: 17px; }
 .team-emblem img { width: 48px; height: 48px; object-fit: contain; }
 .game-team > strong { display: block; font-size: 13px; line-height: 1.4; }
-.team-location { display: block; font-size: 8px; letter-spacing: 1.4px; color: #939b8d; margin-top: 7px; }
-.versus { font-size: 11px; color: #b0b6aa; }
-.game-card-bottom { display: flex; flex-direction: column; gap: 5px; border-top: 1px solid #eef0e8; padding-top: 16px; }
+.team-location { display: block; font-size: 8px; letter-spacing: 1.4px; color: var(--theme-color-939b8d, #939b8d); margin-top: 7px; }
+.versus { font-size: 11px; color: var(--theme-color-b0b6aa, #b0b6aa); }
+.game-card-bottom { display: flex; flex-direction: column; gap: 5px; border-top: 1px solid var(--theme-border-top-eef0e8, #eef0e8); padding-top: 16px; }
 .game-card-bottom > strong { font-size: 16px; font-weight: 600; }
-.game-card-bottom > span { font-size: 10px; color: #8a9284; }
-.schedule-state { padding: 65px 24px; text-align: center; border: 1px dashed #d5ddcc; border-radius: 14px; color: #6a7964; font-size: 14px; }
-.schedule-source { color: #939b8d; font-size: 10px; margin-top: 30px; }
+.game-card-bottom > span { font-size: 10px; color: var(--theme-color-8a9284, #8a9284); }
+.schedule-state { padding: 65px 24px; text-align: center; border: 1px dashed var(--theme-border-d5ddcc, #d5ddcc); border-radius: 14px; color: var(--theme-color-6a7964, #6a7964); font-size: 14px; }
+.schedule-source { color: var(--theme-color-939b8d, #939b8d); font-size: 10px; margin-top: 30px; }
 @media (max-width: 600px) {
  .dashboard-account > span { display: none; }
  .schedule-heading { align-items: flex-start; flex-direction: column; }
@@ -346,9 +346,9 @@
 
 /* Game workspace */
 button.game-card { width: 100%; text-align: left; color: inherit; font: inherit; transition: border-color .15s, box-shadow .15s; }
-button.game-card:hover { border-color: #7b9870; box-shadow: 0 7px 22px #173b2c12; }
+button.game-card:hover { border-color: var(--theme-border-color-7b9870, #7b9870); box-shadow: 0 7px 22px #173b2c12; }
 button.game-card:focus-visible { outline: 3px solid #759c54; outline-offset: 4px; }
-.game-details-layout { min-height: 100dvh; background: #fafaf7; }
+.game-details-layout { min-height: 100dvh; background: var(--theme-background-fafaf7, #fafaf7); }
 .game-details-layout.with-chat { display: grid; grid-template-columns: minmax(0, 1fr) 370px; }
 .game-details-content { min-width: 0; padding: 32px 4vw 60px; }
 .details-header, .details-navigation { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
@@ -357,51 +357,51 @@ button.game-card:focus-visible { outline: 3px solid #759c54; outline-offset: 4px
 .game-details-content h1 { font-size: clamp(30px, 3.8vw, 54px); line-height: 1.15; letter-spacing: -1.8px; margin: 16px 0; }
 .game-details-content h1:focus { outline: none; }
 .information-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 32px; }
-.information-card { min-width: 0; border: 1px solid #dfe4d8; border-radius: 14px; padding: 24px; background: #fff; }
+.information-card { min-width: 0; border: 1px solid var(--theme-border-dfe4d8, #dfe4d8); border-radius: 14px; padding: 24px; background: var(--theme-background-ffffff, #fff); }
 .information-card h2 { font-size: 17px; letter-spacing: -.3px; margin: 0 0 24px; }
 .game-facts { margin: 0; }
 .game-facts > div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px; margin: 17px 0; font-size: 12px; }
-.game-facts dt { color: #86917d; }
+.game-facts dt { color: var(--theme-color-86917d, #86917d); }
 .game-facts dd { margin: 0; overflow-wrap: anywhere; }
 .information-images { display: flex; gap: 20px; align-items: center; justify-content: space-evenly; }
 .information-images figure { flex: 1; min-width: 0; margin: 0; text-align: center; }
 .information-images img { width: 90px; height: 90px; max-width: 100%; object-fit: contain; }
 .information-images figcaption { font-size: 12px; line-height: 1.5; margin-top: 12px; }
-.information-table { max-width: 100%; max-height: 320px; overflow: auto; border: 1px solid #e5e9de; border-radius: 8px; }
+.information-table { max-width: 100%; max-height: 320px; overflow: auto; border: 1px solid var(--theme-border-e5e9de, #e5e9de); border-radius: 8px; }
 .information-table table { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
-.information-table th, .information-table td { padding: 14px; border-bottom: 1px solid #e9ede3; text-align: left; }
-.information-table th { background: #f3f6ee; position: sticky; top: 0; color: #637458; font-weight: 600; }
+.information-table th, .information-table td { padding: 14px; border-bottom: 1px solid var(--theme-border-bottom-e9ede3, #e9ede3); text-align: left; }
+.information-table th { background: var(--theme-background-f3f6ee, #f3f6ee); position: sticky; top: 0; color: var(--theme-color-637458, #637458); font-weight: 600; }
 .information-graph { margin: 0; }
 .information-graph svg { display: block; width: 100%; }
-.information-graph figcaption, .information-graph details { font-size: 12px; color: #6e8061; margin-top: 12px; }
+.information-graph figcaption, .information-graph details { font-size: 12px; color: var(--theme-color-6e8061, #6e8061); margin-top: 12px; }
 .team-initials { text-align: center; font-size: 28px; font-weight: 650; padding: 30px 0; }
-.team-initials span { margin: 0 15px; font-size: 14px; color: #9aa58e; }
-.game-chat { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; border-left: 1px solid #dce3d4; background: #f0f4ea; padding: 28px 24px; min-width: 0; }
+.team-initials span { margin: 0 15px; font-size: 14px; color: var(--theme-color-9aa58e, #9aa58e); }
+.game-chat { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; border-left: 1px solid var(--theme-border-left-dce3d4, #dce3d4); background: var(--theme-background-f0f4ea, #f0f4ea); padding: 28px 24px; min-width: 0; }
 .game-chat[hidden] { display: none; }
 .chat-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.chat-heading .eyebrow { font-size: 8px; color: #7e8d72; }
+.chat-heading .eyebrow { font-size: 8px; color: var(--theme-color-7e8d72, #7e8d72); }
 .chat-heading h2 { font-size: 24px; margin: 10px 0; }
-.chat-close { border: 1px solid #d9e0d0; background: transparent; width: 34px; height: 34px; border-radius: 50%; font-size: 22px; color: #536b45; }
-.chat-context { color: #77886b; font-size: 11px; line-height: 1.5; padding-bottom: 20px; border-bottom: 1px solid #dce3d4; }
+.chat-close { border: 1px solid var(--theme-border-d9e0d0, #d9e0d0); background: transparent; width: 34px; height: 34px; border-radius: 50%; font-size: 22px; color: var(--theme-color-536b45, #536b45); }
+.chat-context { color: var(--theme-color-77886b, #77886b); font-size: 11px; line-height: 1.5; padding-bottom: 20px; border-bottom: 1px solid var(--theme-border-bottom-dce3d4, #dce3d4); }
 .chat-messages { flex: 1; min-height: 0; overflow-y: auto; overflow-wrap: anywhere; padding: 20px 0; }
-.chat-intro { font-size: 12px; color: #7b8c6d; line-height: 1.8; }
-.chat-intro > span { font-size: 28px; color: #557d42; }
-.chat-intro h3 { font-size: 19px; line-height: 1.5; font-weight: 500; color: #36552c; }
-.chat-message { background: white; padding: 14px; border-radius: 12px; font-size: 13px; line-height: 1.7; white-space: pre-wrap; }
-.chat-message > span { display: block; font-size: 9px; color: #87947b; }
+.chat-intro { font-size: 12px; color: var(--theme-color-7b8c6d, #7b8c6d); line-height: 1.8; }
+.chat-intro > span { font-size: 28px; color: var(--theme-color-557d42, #557d42); }
+.chat-intro h3 { font-size: 19px; line-height: 1.5; font-weight: 500; color: var(--theme-color-36552c, #36552c); }
+.chat-message { background: var(--theme-background-ffffff, white); padding: 14px; border-radius: 12px; font-size: 13px; line-height: 1.7; white-space: pre-wrap; }
+.chat-message > span { display: block; font-size: 9px; color: var(--theme-color-87947b, #87947b); }
 .chat-composer { margin: 18px 0 0; }
-.chat-composer label { font-size: 11px; color: #667b58; }
-.chat-composer textarea { width: 100%; resize: vertical; min-height: 70px; max-height: 180px; border: 1px solid #d8e0ce; border-radius: 8px; padding: 12px; background: #fff; font: inherit; font-size: 13px; }
+.chat-composer label { font-size: 11px; color: var(--theme-color-667b58, #667b58); }
+.chat-composer textarea { width: 100%; resize: vertical; min-height: 70px; max-height: 180px; border: 1px solid var(--theme-border-d8e0ce, #d8e0ce); border-radius: 8px; padding: 12px; background: var(--theme-background-ffffff, #fff); font: inherit; font-size: 13px; }
 .chat-composer textarea:focus { outline: 2px solid #517c48; }
 .chat-composer button { height: 40px; margin-top: 10px; }
-.chat-composer > p { color: #89977c; font-size: 9px; text-align: center; }
+.chat-composer > p { color: var(--theme-color-89977c, #89977c); font-size: 9px; text-align: center; }
 @media (max-width: 1050px) { .information-grid { grid-template-columns: 1fr; } .game-details-layout.with-chat { grid-template-columns: minmax(0, 1fr) 320px; } }
 @media (max-width: 700px) { .game-details-layout.with-chat { display: block; } .game-chat { position: fixed; inset: 0; width: 100%; height: 100dvh; z-index: 10; } .game-details-layout.with-chat .game-details-content { visibility: hidden; } .game-details-content { padding: 24px 22px; } }
-.chat-citation { color: #315b3e; text-decoration: underline; text-underline-offset: 2px; font-size: 11px; margin: 0 3px; }
-.chat-message.assistant { background: #e4ebda; }
-.chat-message > small { display: block; color: #8b613f; margin-top: 8px; }
-.chat-error { color: #9b3c31 !important; line-height: 1.6; }
-.chat-progress { color: #627752; font-size: 12px; }
+.chat-citation { color: var(--theme-color-315b3e, #315b3e); text-decoration: underline; text-underline-offset: 2px; font-size: 11px; margin: 0 3px; }
+.chat-message.assistant { background: var(--theme-background-e4ebda, #e4ebda); }
+.chat-message > small { display: block; color: var(--theme-color-8b613f, #8b613f); margin-top: 8px; }
+.chat-error { color: var(--theme-color-9b3c31, #9b3c31) !important; line-height: 1.6; }
+.chat-progress { color: var(--theme-color-627752, #627752); font-size: 12px; }
 .settings-page main { max-width: 650px; }
 .settings-page h1 { font-size: 48px; }
 .settings-form { margin-top: 32px; }
@@ -410,12 +410,12 @@ button.game-card:focus-visible { outline: 3px solid #759c54; outline-offset: 4px
 .settings-form .primary { margin-top: 25px; }
 .settings-form .secondary { margin-top: 15px; }
 .settings-form [role="status"] { font-size: 12px; line-height: 1.6; }
-.key-status { color: #416f47; font-size: 13px; }
+.key-status { color: var(--theme-color-416f47, #416f47); font-size: 13px; }
 .card-body { white-space: pre-wrap; font-size: 13px; line-height: 1.8; }
 .card-sources { display: flex; flex-wrap: wrap; gap: 8px; margin: 15px 0; font-size: 11px; }
-.card-sources > span { color: #7b8c6d; }
-.card-sources a { color: #315b3e; text-decoration: underline; }
-.card-preview { white-space: normal; margin-top: 18px; border-top: 1px solid #cad5be; padding-top: 18px; }
+.card-sources > span { color: var(--theme-color-7b8c6d, #7b8c6d); }
+.card-sources a { color: var(--theme-color-315b3e, #315b3e); text-decoration: underline; }
+.card-preview { white-space: normal; margin-top: 18px; border-top: 1px solid var(--theme-border-top-cad5be, #cad5be); padding-top: 18px; }
 .card-preview .information-card { padding: 16px; }
 .card-preview .information-card h2 { font-size: 15px; }
 .card-preview > p { font-size: 12px; }
@@ -428,3 +428,70 @@ button.game-card:focus-visible { outline: 3px solid #759c54; outline-offset: 4px
 .chat-format-options small { opacity:.8; }
 .chat-prompt-hints { display:flex; flex-wrap:wrap; gap:6px; }
 .chat-prompt-hints button { font-size:12px; padding:5px 8px; }
+
+/* Follow the browser's system appearance; preserve the original light palette. */
+:root { color-scheme: light; }
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark;
+    --theme-color-244f37: #b8dba9;
+    --theme-background-fafaf7: #202823;
+    --theme-color-1c2520: #b8dba9;
+    --theme-background-c3e587: #344638;
+    --theme-color-a7bea9: #aebbaa;
+    --theme-color-6b8466: #aebbaa;
+    --theme-color-798079: #aebbaa;
+    --theme-border-daddd4: #425346;
+    --theme-background-ffffff: #202823;
+    --theme-color-263a2d: #b8dba9;
+    --theme-color-a2a69e: #aebbaa;
+    --theme-color-6e776c: #aebbaa;
+    --theme-color-a33931: #ffaaa0;
+    --theme-color-81867e: #aebbaa;
+    --theme-border-bottom-e8e9e1: #425346;
+    --theme-color-93988d: #aebbaa;
+    --theme-color-969b90: #aebbaa;
+    --theme-border-dce3d3: #425346;
+    --theme-background-f0f4e9: #26332b;
+    --theme-color-6d7969: #aebbaa;
+    --theme-color-868d81: #aebbaa;
+    --theme-border-dfe4d8: #425346;
+    --theme-color-7c8778: #aebbaa;
+    --theme-color-416349: #b8dba9;
+    --theme-background-f1f5ed: #26332b;
+    --theme-color-939b8d: #aebbaa;
+    --theme-color-b0b6aa: #aebbaa;
+    --theme-border-top-eef0e8: #425346;
+    --theme-color-8a9284: #aebbaa;
+    --theme-border-d5ddcc: #425346;
+    --theme-color-6a7964: #aebbaa;
+    --theme-border-color-7b9870: #425346;
+    --theme-color-86917d: #aebbaa;
+    --theme-border-e5e9de: #425346;
+    --theme-border-bottom-e9ede3: #425346;
+    --theme-background-f3f6ee: #26332b;
+    --theme-color-637458: #b8dba9;
+    --theme-color-6e8061: #aebbaa;
+    --theme-color-9aa58e: #aebbaa;
+    --theme-border-left-dce3d4: #425346;
+    --theme-background-f0f4ea: #26332b;
+    --theme-color-7e8d72: #aebbaa;
+    --theme-border-d9e0d0: #425346;
+    --theme-color-536b45: #b8dba9;
+    --theme-color-77886b: #aebbaa;
+    --theme-border-bottom-dce3d4: #425346;
+    --theme-color-7b8c6d: #aebbaa;
+    --theme-color-557d42: #b8dba9;
+    --theme-color-36552c: #b8dba9;
+    --theme-color-87947b: #aebbaa;
+    --theme-color-667b58: #aebbaa;
+    --theme-border-d8e0ce: #425346;
+    --theme-color-89977c: #aebbaa;
+    --theme-color-315b3e: #b8dba9;
+    --theme-background-e4ebda: #26332b;
+    --theme-color-8b613f: #ffaaa0;
+    --theme-color-9b3c31: #ffaaa0;
+    --theme-color-627752: #b8dba9;
+    --theme-color-416f47: #b8dba9;
+    --theme-border-top-cad5be: #425346;
+  }
+}
