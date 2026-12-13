@@ -34,12 +34,12 @@ export async function askAboutGame(
         game,
         responseMode,
         input: conversation
-          .slice(-5)
+          .slice(-11)
           .map((turn, index, turns) => ({
             ...turn,
             content: turn.content.slice(
               0,
-              index === turns.length - 1 ? 4000 : 2000,
+              index === turns.length - 1 ? 4000 : 1400,
             ),
           })),
       },
