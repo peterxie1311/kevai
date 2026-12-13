@@ -1,3 +1,4 @@
+import { supabase } from "../services/auth";
 import CardPreview from "./CardPreview";
 import type { CardProposal, SavedCard } from "../types/informationCards";
 import {
@@ -41,6 +42,37 @@ export default function ChatPanel({
       cards?: CardProposal[];
     })[]
   >([]);
+  const [headers, setHeaders] = useState<{id:string;title:string}[]>([]);
+  const [chatId, setChatId] = useState("");
+  const [loadingHistory, setLoadingHistory] = useState(true);
+  const [historySearch, setHistorySearch] = useState("");
+  const gameKey = game.gameKey || game.gameId || game.title;
+  async function refreshHeaders() {
+    const {data,error} = await supabase.from("user_chat_headers").select("id,title").eq("game_key",gameKey).order("updated_at",{ascending:false});
+    if(error) throw error;
+    setHeaders(data || []);
+    return data || [];
+  }
+  async function openChat(id:string) {
+    setLoadingHistory(true);
+    try {
+      const {data,error} = await supabase.from("user_chat_lines").select("role,content,parts,cards,incomplete").eq("chat_id",id).order("id",{ascending:true});
+      if(error) throw error;
+      setMessages((data || []).map(row => ({...row,parts:row.parts || undefined,cards:row.cards || undefined})));
+      setChatId(id);
+    } catch { setError("Unable to load chat history."); }
+    finally { setLoadingHistory(false); }
+  }
+  useEffect(() => {
+    setChatId(""); setMessages([]); setLoadingHistory(true);
+    void refreshHeaders().then(rows => rows[0] ? openChat(rows[0].id) : setLoadingHistory(false)).catch(() => {setError("Unable to load chat history.");setLoadingHistory(false);});
+  }, [gameKey]);
+  async function saveLine(id:string, line:ChatTurn & {parts?:ResponsePart[];cards?:CardProposal[];incomplete?:boolean}) {
+    const {error} = await supabase.from("user_chat_lines").insert({chat_id:id,...line});
+    if(error) throw error;
+    const {error:headerError} = await supabase.from("user_chat_headers").update({updated_at:new Date().toISOString()}).eq("id",id);
+    if(headerError) throw headerError;
+  }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const active = useRef<AbortController | null>(null);
@@ -58,7 +90,7 @@ export default function ChatPanel({
   async function send(event: FormEvent) {
     event.preventDefault();
     const content = draft.trim();
-    if (!content || active.current) return;
+    if (!content || active.current || loadingHistory) return;
     const controller = new AbortController();
     active.current = controller;
     const conversation: ChatTurn[] = [
@@ -70,8 +102,18 @@ export default function ChatPanel({
     setBusy(true);
     setError("");
     try {
+      let id = chatId;
+      if (!id) {
+        const {data,error} = await supabase.from("user_chat_headers").insert({game_key:gameKey,game_title:game.title,title:content.slice(0,100)}).select("id").single();
+        if(error || !data) throw new Error("Unable to create chat history.");
+        id = data.id;
+        setChatId(id);
+      }
+      await saveLine(id,{role:"user",content});
+      await refreshHeaders();
       const answer = await askAboutGame(game, conversation, controller.signal, mode);
-      if (!controller.signal.aborted)
+      if (!controller.signal.aborted) {
+        const line = {role:"assistant" as const,content:answer.text,parts:answer.parts,cards:answer.cards,incomplete:answer.incomplete};
         setMessages((previous) => [
           ...previous,
           {
@@ -82,6 +124,9 @@ export default function ChatPanel({
             cards: answer.cards,
           },
         ]);
+        try { await saveLine(id,line); await refreshHeaders(); }
+        catch { setError("Answer received, but chat history could not be saved."); }
+      }
     } catch (caught) {
       if (!controller.signal.aborted) {
         setError(
@@ -119,6 +164,14 @@ export default function ChatPanel({
         </button>
       </div>
       <p className="chat-context">{gameTitle}</p>
+      <div style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:8}}>
+        <button type="button" className="secondary" disabled={busy || loadingHistory} onClick={()=>{setChatId("");setMessages([]);setDraft("");setError("");}}>+ New chat</button>
+        <input aria-label="Search chats" placeholder="Search chats" value={historySearch} onChange={e=>setHistorySearch(e.target.value)} style={{minWidth:0,flex:"1 1 100px"}} />
+        <select aria-label="Chat history" value={chatId} disabled={busy || loadingHistory} onChange={e=>{if(e.target.value) void openChat(e.target.value);}} style={{width:"100%"}}>
+          <option value="" disabled>New conversation</option>
+          {headers.filter(h=>h.id===chatId || h.title.toLowerCase().includes(historySearch.toLowerCase())).map(h=><option key={h.id} value={h.id}>{h.title}</option>)}
+        </select>
+      </div>
       <div ref={log} className="chat-messages" role="log" aria-live="polite">
         <div className="chat-intro">
           <span aria-hidden="true">✦</span>
@@ -179,7 +232,7 @@ export default function ChatPanel({
         />
         <button
           className="primary"
-          disabled={busy || !draft.trim()}
+          disabled={busy || loadingHistory || !draft.trim()}
           type="submit"
         >
           {busy ? "Researching…" : "Send message"}{" "}
