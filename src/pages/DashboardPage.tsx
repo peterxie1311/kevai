@@ -21,6 +21,12 @@ export default function DashboardPage({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [query, setQuery] = useState("");
+  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const visibleGames = (schedule?.games ?? []).filter(game => {
+    const searchable = [game.home.name, game.home.abbreviation, game.away.name, game.away.abbreviation, game.venue].join(" ").toLowerCase();
+    return terms.every(term => searchable.includes(term));
+  });
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
@@ -41,7 +47,7 @@ export default function DashboardPage({
     return () => controller.abort();
   }, [attempt]);
   const groups = new Map<string, ScheduledGame[]>();
-  for (const game of schedule?.games ?? []) {
+  for (const game of visibleGames) {
     const label = new Date(game.startsAt).toLocaleDateString(undefined, {
       weekday: "long",
       month: "long",
@@ -85,6 +91,14 @@ export default function DashboardPage({
             {loading ? "Loading…" : "Refresh games"}
           </button>
         </div>
+        <div style={{display:"flex", alignItems:"center", gap:8, margin:"0 0 16px", flexWrap:"wrap"}}>
+          <input type="search" aria-label="Search upcoming games" placeholder="Search teams or venues…" value={query} onChange={event => setQuery(event.target.value)} style={{flex:"1 1 220px", minWidth:0, fontSize:16, padding:"12px 16px", borderRadius:12, border:"1px solid color-mix(in srgb, currentColor 25%, transparent)", background:"transparent", color:"inherit"}} />
+          {query && <button type="button" className="secondary" onClick={() => setQuery("")}>Clear</button>}
+          {!loading && !error && schedule && <span className="muted" role="status">{visibleGames.length} of {schedule.games.length} games</span>}
+        </div>
+        {!loading && !error && !!schedule?.games.length && visibleGames.length === 0 && (
+          <div className="schedule-state">No games match your search. <button className="secondary" onClick={() => setQuery("")}>Clear search</button></div>
+        )}
         {loading && (
           <div className="schedule-state" role="status">
             Loading upcoming NBA games…
