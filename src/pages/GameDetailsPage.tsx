@@ -159,10 +159,7 @@ export default function GameDetailsPage({
           )}
           <div className="information-grid">
             {savedCards.map((card) => (
-              <div key={card.id} style={{minWidth:0,display:"grid",gap:8,alignContent:"start"}}>
-                <div style={{display:"flex",justifyContent:"flex-end"}}><button type="button" className="secondary" aria-label={`Delete ${card.card.title}`} onClick={() => {setDeleteError("");setDeleteTarget(card);}}>Delete card</button></div>
-                <DataInformationCard card={card.card} />
-              </div>
+              <DataInformationCard key={card.id} card={card.card} onDelete={() => {setDeleteError("");setDeleteTarget(card);}} />
             ))}
             <InformationCard title="Game information">
               <dl className="game-facts">
@@ -223,13 +220,13 @@ export default function GameDetailsPage({
           </div>
         </main>
       </section>
-      <dialog ref={deleteDialog} aria-labelledby="delete-card-title" onCancel={event => {event.preventDefault(); if (!deleting) cancelDelete();}} style={{width:"min(420px, 90vw)",borderRadius:18,padding:24,background:"Canvas",color:"CanvasText",border:"1px solid color-mix(in srgb, CanvasText 20%, transparent)"}}>
-        <h2 id="delete-card-title">Are you sure?</h2>
-        <p>Delete “{deleteTarget?.card.title}”? This permanently removes the saved card from your dashboard.</p>
+      <dialog ref={deleteDialog} aria-labelledby="delete-card-title" onCancel={event => {event.preventDefault(); if (!deleting) cancelDelete();}} className="card-delete-dialog">
+        <h2 id="delete-card-title">Delete card?</h2>
+        <p><strong>{deleteTarget?.card.title}</strong></p><p className="muted">Are you sure? This cannot be undone.</p>
         {deleteError && <p role="alert">{deleteError}</p>}
-        <div style={{display:"flex",justifyContent:"flex-end",gap:10,flexWrap:"wrap"}}>
+        <div className="card-delete-actions">
           <button type="button" className="secondary" autoFocus disabled={deleting} onClick={cancelDelete}>Cancel</button>
-          <button type="button" disabled={deleting} onClick={() => void confirmDelete()}>{deleting ? "Deleting…" : "Delete card"}</button>
+          <button type="button" className="card-delete-confirm" disabled={deleting} onClick={() => void confirmDelete()}>{deleting ? "Deleting…" : "Delete card"}</button>
         </div>
       </dialog>
       <ChatPanel
