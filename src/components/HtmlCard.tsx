@@ -21,7 +21,7 @@ export function htmlCardDocument(content: NonNullable<CardData["html"]>) {
         if (node.tagName === "IMG" && attr.name === "src") {
           try {
             const url = new URL(attr.value);
-            if (url.origin === "https://cdn.nba.com" && /^\/headshots\/nba\/[0-9]+\//.test(url.pathname) && !url.search && !url.hash) {
+            if (url.origin === "https://cdn.nba.com" && /^\/headshots\/nba\/(?:latest|[0-9]{4})\/[0-9]{2,4}x[0-9]{2,4}\/[0-9]+\.png$/.test(url.pathname) && !url.search && !url.hash) {
               node.setAttribute("referrerpolicy", "no-referrer");
               continue;
             }
