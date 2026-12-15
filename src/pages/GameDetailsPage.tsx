@@ -1,3 +1,4 @@
+import NotesCards from "../components/NotesCards";
 import { supabase } from "../services/auth";
 import DataInformationCard from "../components/DataInformationCard";
 import { loadInformationCards } from "../services/informationCards";
@@ -163,6 +164,7 @@ export default function GameDetailsPage({
             </p>
           )}
           <div className="information-grid">
+            <NotesCards gameKey={gameKey} />
             {savedCards.map((card) => (
               <DataInformationCard key={card.id} card={card.card} onDelete={() => {setDeleteError("");setDeleteTarget(card);}} />
             ))}
