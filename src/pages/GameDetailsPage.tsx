@@ -39,7 +39,12 @@ export default function GameDetailsPage({
   }
   const [cardError, setCardError] = useState("");
   const [reloadCards, setReloadCards] = useState(0);
-  const [chatOpen, setChatOpen] = useState(() => window.innerWidth > 1100);
+  const [chatMode, setChatMode] = useState<"full" | "side" | "hidden">(() => {
+    try { const saved = localStorage.getItem("kevai-chat-layout"); if (saved === "full" || saved === "side" || saved === "hidden") return saved; } catch {}
+    return window.innerWidth > 1100 ? "side" : "hidden";
+  });
+  const chatOpen = chatMode !== "hidden";
+  useEffect(() => { try { localStorage.setItem("kevai-chat-layout", chatMode); } catch {} }, [chatMode]);
   const reopenButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -95,7 +100,7 @@ export default function GameDetailsPage({
     heading.current?.focus();
   }, []);
   function toggleChat(open: boolean) {
-    setChatOpen(open);
+    setChatMode(open ? "side" : "hidden");
     window.requestAnimationFrame(() =>
       (open ? closeButton : reopenButton).current?.focus(),
     );
@@ -107,7 +112,7 @@ export default function GameDetailsPage({
       : [],
   );
   return (
-    <div className={`game-details-layout ${chatOpen ? "with-chat" : ""}`}>
+    <div className={`game-details-layout ${chatOpen ? "with-chat" : ""} chat-mode-${chatMode}`}>
       <section className="game-details-content">
         <header className="details-header">
           <Brand />
@@ -242,6 +247,8 @@ export default function GameDetailsPage({
         hidden={!chatOpen}
         onClose={() => toggleChat(false)}
         closeButtonRef={closeButton}
+        sideMode={chatMode === "side"}
+        onToggleLayout={() => setChatMode(mode => mode === "side" ? "full" : "side")}
       />
     </div>
   );
