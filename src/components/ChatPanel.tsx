@@ -22,6 +22,8 @@ interface Props {
   game: GameContext;
   onCardSaved: (card: SavedCard) => void;
   hidden: boolean;
+  sideMode?: boolean;
+  onToggleLayout?: () => void;
   onClose: () => void;
   closeButtonRef: RefObject<HTMLButtonElement | null>;
 }
@@ -32,6 +34,8 @@ export default function ChatPanel({
   hidden,
   onClose,
   closeButtonRef,
+  sideMode = false,
+  onToggleLayout,
 }: Props) {
   const [mode, setMode] = useState<"auto" | "text" | "html">("auto");
   const [draft, setDraft] = useState("");
@@ -47,6 +51,7 @@ export default function ChatPanel({
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [historySearch, setHistorySearch] = useState("");
   const [sidebarOpen,setSidebarOpen] = useState(() => window.innerWidth >= 1000);
+  useEffect(() => { if (sideMode) setSidebarOpen(false); }, [sideMode]);
   const gameKey = game.gameKey || game.gameId || game.title;
   async function refreshHeaders() {
     const {data,error} = await supabase.from("user_chat_headers").select("id,title").eq("game_key",gameKey).order("updated_at",{ascending:false});
@@ -154,11 +159,11 @@ export default function ChatPanel({
       <button type="button" className="kev-chat-scrim" aria-label="Hide history" tabIndex={sidebarOpen ? 0 : -1} onClick={()=>setSidebarOpen(false)} />
       <nav className="kev-chat-sidebar" aria-hidden={!sidebarOpen} inert={!sidebarOpen} aria-label="Conversation history">
         <div className="kev-chat-brand"><strong>KevAI</strong><button type="button" aria-label="Hide history" onClick={()=>setSidebarOpen(false)}>‹</button></div>
-        <button type="button" className="kev-new-chat" disabled={busy || loadingHistory} onClick={()=>{setChatId("");setMessages([]);setDraft("");setError("");if(window.innerWidth<1000)setSidebarOpen(false);}}>＋ New chat</button>
+        <button type="button" className="kev-new-chat" disabled={busy || loadingHistory} onClick={()=>{setChatId("");setMessages([]);setDraft("");setError("");if(sideMode || window.innerWidth<1000)setSidebarOpen(false);}}>＋ New chat</button>
         <input aria-label="Search chats" placeholder="Search chats" value={historySearch} onChange={e=>setHistorySearch(e.target.value)} />
         <p className="eyebrow">YOUR CHATS</p>
         <div className="kev-history-list">
-        {headers.filter(h=>h.title.toLowerCase().includes(historySearch.toLowerCase())).map(h=><button type="button" key={h.id} aria-current={h.id===chatId?"true":undefined} disabled={busy || loadingHistory} onClick={()=>{void openChat(h.id);if(window.innerWidth<1000)setSidebarOpen(false);}} title={h.title}>{h.title}</button>)}
+        {headers.filter(h=>h.title.toLowerCase().includes(historySearch.toLowerCase())).map(h=><button type="button" key={h.id} aria-current={h.id===chatId?"true":undefined} disabled={busy || loadingHistory} onClick={()=>{void openChat(h.id);if(sideMode || window.innerWidth<1000)setSidebarOpen(false);}} title={h.title}>{h.title}</button>)}
         {!headers.length && <small>No conversations yet</small>}
         </div>
       </nav>
@@ -166,7 +171,8 @@ export default function ChatPanel({
       <header className="kev-chat-top">
         <button type="button" className="kev-icon-button" aria-label="Toggle chat history" aria-expanded={sidebarOpen} onClick={()=>setSidebarOpen(v=>!v)}>☰</button>
         <div className="kev-chat-title"><strong>KevAI</strong><small>{gameTitle}</small></div>
-        <button ref={closeButtonRef} className="chat-close" aria-label="Close chat" onClick={onClose}>×</button>
+        <button type="button" className="kev-icon-button" aria-label={sideMode ? "Expand chat" : "Dock chat on right"} title={sideMode ? "Expand chat" : "Dock chat on right"} onClick={onToggleLayout}>{sideMode ? "⛶" : "◫"}</button>
+        <button ref={closeButtonRef} className="chat-close" aria-label="Minimise chat" title="Minimise chat" onClick={onClose}>−</button>
       </header>
       <div ref={log} className="chat-messages" role="log" aria-live="polite">
         {!messages.length && !loadingHistory && <div className="chat-intro">
