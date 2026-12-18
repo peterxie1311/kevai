@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 interface Column {
   key: string;
@@ -23,6 +23,17 @@ export default function InformationCard({
   graph,
 }: Props) {
   const headingId = useId();
+  const [sort, setSort] = useState<{key:string; ascending:boolean} | null>(null);
+  const sortRows = table?.rows.map((row,index)=>({row,index})) ?? [];
+  if (sort && table?.columns.some(c=>c.key===sort.key)) sortRows.sort((a,b)=>{
+    const x=a.row[sort.key], y=b.row[sort.key];
+    const missing=(x:ReactNode)=>x===null||x===undefined||typeof x==="string"&&/^(not available|n\/a|—|-)$/i.test(x.trim());
+    if(missing(x)||missing(y))return missing(x)===missing(y)?a.index-b.index:missing(x)?1:-1;
+    const number=(v:ReactNode)=>typeof v==="number"?v:typeof v==="string"&&/^[+-]?(?:[0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?|\.[0-9]+)%?$/.test(v.trim())?Number(v.replace(/[, %]/g,"")):NaN;
+    const nx=number(x),ny=number(y);
+    const cmp=Number.isFinite(nx)&&Number.isFinite(ny)?nx-ny:String(x).localeCompare(String(y),undefined,{numeric:true,sensitivity:"base"});
+    return cmp?(sort.ascending?cmp:-cmp):a.index-b.index;
+  });
   const points =
     graph?.points.filter((point) => Number.isFinite(point.value)) ?? [];
   const min = Math.min(0, ...points.map((point) => point.value));
@@ -107,14 +118,14 @@ export default function InformationCard({
             <thead>
               <tr>
                 {table.columns.map((column) => (
-                  <th scope="col" key={column.key}>
-                    {column.label}
+                  <th scope="col" key={column.key} aria-sort={sort?.key===column.key?(sort.ascending?"ascending":"descending"):"none"}>
+                    <button type="button" onClick={()=>setSort(previous=>({key:column.key,ascending:previous?.key===column.key?!previous.ascending:true}))} style={{background:"none",border:0,color:"inherit",font:"inherit",padding:0,cursor:"pointer",whiteSpace:"nowrap",textAlign:"left"}} aria-label={`Sort by ${column.label}`}>{column.label} {sort?.key===column.key?(sort.ascending?"↑":"↓"):"↕"}</button>
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {table.rows.map((row, index) => (
+              {sortRows.map(({row,index}) => (
                 <tr key={index}>
                   {table.columns.map((column) => (
                     <td key={column.key}>{row[column.key]}</td>
@@ -128,3 +139,4 @@ export default function InformationCard({
     </section>
   );
 }
+

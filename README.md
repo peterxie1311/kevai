@@ -129,3 +129,14 @@ A preview appears in chat. **Yes, add card** saves it and adds it to the current
 Confirmed cards persist in `public.user_information_cards`, linked to the authenticated user and the game ID, title, and a normalized teams/date game key (so NBA/ESPN feed changes do not lose the association). Reopening the game loads the user's cards. RLS restricts reads and inserts to the owner; the database derives the default user ID from the session. Card JSON is validated before preview, save and rendering. Sources/images accept HTTPS URLs, and content renders as React text rather than arbitrary HTML.
 
 Schema: `supabase/schema/information-cards.sql`, already applied to KevAI. Deploy `game-chat` with `index.tsx`, `handler.tsx` and `cardTool.tsx`. Tests cover card validation, confirmation/persistence, the tool schema, and authentication; owner isolation was also checked in a rolled-back database transaction.
+
+
+## NBA data tools in KevAI chat
+
+The authenticated game-chat Edge Function exposes read-only functions for NBA team stats, player stats and game logs. It makes allowlisted JSON requests server-side, joins requested measure tables by stable entity IDs, and returns tool outputs to OpenAI in a bounded multi-step loop. The model never receives provider credentials or chooses arbitrary URLs. Traditional is the NBA API's Base measure.
+
+By default the service points at `https://stats.nba.com/stats`. This upstream API may reject or time out on cloud-hosted requests. Configure a reachable, authorized NBA Stats-compatible HTTPS gateway using the Edge Function secret `NBA_STATS_GATEWAY_URL` (optional `NBA_STATS_GATEWAY_TOKEN`); it must implement the same read-only endpoint names, parameters and resultSets shape. The gateway token stays server-side. If the official stats request fails and a full-season per-game or totals request names up to six teams, KevAI can return a labeled partial ESPN comparison using ESPN's season statistics. The fallback does not reproduce every official NBA metric or rank, and never mixes the two providers into a supposedly complete NBA table.
+
+In Auto mode, the updated frontend advertises native data-card support. The backend builds a sortable table directly from the retrieved dataset with its source links and warnings. HTML mode keeps the existing sandbox and does not execute scripts. Legacy clients can use the data tools but must rebuild to enable wide native sortable previews. The existing card storage size limit is retained; any row truncation is disclosed.
+
+Deploy `game-chat` with `index.tsx`, `handler.tsx`, `cardTool.tsx` and `nbaTools.ts`. No new database schema or API keys are required for the direct NBA and ESPN endpoints. Run `npm test` and `npm run build`; follow the existing deployment workflow for the static frontend.

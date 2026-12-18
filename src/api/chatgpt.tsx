@@ -2,6 +2,7 @@ import { baseUrl, request } from "./http";
 export interface ChatRequest {
   model?: string;
   responseMode?: "auto" | "text" | "html";
+  supportsDataCards?: boolean;
   game?: { title: string; startsAt: string; venue: string };
   input:
     | string
@@ -85,3 +86,4 @@ export function responseParts(response: ChatResponse): ResponsePart[] {
       (part) => part.type === "output_text" && typeof part.text === "string",
     );
 }
+

@@ -60,10 +60,10 @@ export function validateCard(value: unknown): CardData {
     (!c.table ||
       !Array.isArray(c.table.columns) ||
       !c.table.columns.length ||
-      c.table.columns.length > 10 ||
+      c.table.columns.length > 250 ||
       c.table.columns.some((x) => !string(x, 100)) ||
       !Array.isArray(c.table.rows) ||
-      c.table.rows.length > 80 ||
+      c.table.rows.length > 100 ||
       c.table.rows.some(
         (row) =>
           !Array.isArray(row) ||
@@ -102,3 +102,4 @@ export function validateCard(value: unknown): CardData {
     graph: c.graph,
   };
 }
+

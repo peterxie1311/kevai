@@ -56,7 +56,7 @@ export const informationCardTool = {
 export const htmlCardTool = {
   type: "function",
   name: "create_html_card",
-  description: "Propose a custom HTML/CSS information card for user approval. Use for rich layouts, dashboards, SVG charts or custom tables. Use verified facts only, cite sources, label units and dates. No scripts, external assets, forms, links inside markup, or network access. Use responsive HTML fragments and inline SVG. Keep markup under 16000 characters, CSS under 6000, and combined payload under 25000. Height in pixels from 120 to 1600.",
+  description: "Propose a custom HTML/CSS information card for user approval. Use for rich layouts, dashboards, SVG charts or custom tables. Use verified facts only, cite sources, label units and dates. No scripts, forms, links inside markup, or network access except verified official NBA headshot images. When player pictures are requested, use actual img elements with verified official NBA headshot URLs on https://cdn.nba.com/headshots/nba/ (exact format https://cdn.nba.com/headshots/nba/latest/1040x760/PLAYER_ID.png, no query string), descriptive alt text and responsive sizing. Resolve player IDs from official NBA player pages (the numeric ID in /player/ID is sufficient evidence to construct the standard headshot URL). Never invent IDs. Construct the standard URL from a confirmed ID even if search does not expose the image URL itself; do not claim the image was tested. If a verified headshot is unavailable, omit it and clearly state that. Always render player names as visible plain text, not hyperlinks; roster links belong in sources. Do not substitute roster links for pictures. Use responsive HTML fragments and inline SVG. For every HTML card, keep the document and outermost content wrapper backgrounds transparent, with no full-card background, gradient or image. Use color-scheme: light dark and theme-aware text colors (CanvasText or prefers-color-scheme); preserve contrast in both modes. Local chart, badge and data panel backgrounds are allowed. Use fluid widths, responsive grids and horizontally scrollable wide tables; never break words into individual letters. Keep markup under 16000 characters, CSS under 6000, and combined payload under 25000. Height in pixels from 120 to 1600.",
   strict: true,
   parameters: object({
     title: text,
@@ -66,3 +66,4 @@ export const htmlCardTool = {
     sources: { type: "array", items: object({ title: text, url: text }) },
   }),
 };
+
