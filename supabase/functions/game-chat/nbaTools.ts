@@ -16,7 +16,7 @@ const filters = {
   last_n_games:int, date_from:nullable(str), date_to:nullable(str), include_ranks:bool,
 };
 export const nbaDataTools = [
-  tool("get_nba_team_stats","Fetch real NBA Stats team statistics, including Traditional (Base), Advanced, Four Factors and Misc. Pass all requested measures in ONE call; backend joins by TEAM_ID, preserving distinct stats. team_names=[] for league-wide results/rankings; otherwise full team names or abbreviations. Dates YYYY-MM-DD or null. last_n_games=0 means season. include_ranks=true keeps API rank columns. Returns compact columns/rows, a dataset ID, source URLs and explicit errors. When NBA Stats is unavailable for a full-season request for up to six named teams, the backend may return a clearly labeled partial ESPN fallback; never represent it as the exact NBA Stats dataset.", filters),
+  tool("get_nba_team_stats","Fetch real NBA Stats team statistics, including Traditional (Base), Advanced, Four Factors and Misc. Pass all requested measures in ONE call; backend joins by TEAM_ID, preserving distinct stats. team_names=[] for league-wide results/rankings; otherwise full team names or abbreviations. Dates YYYY-MM-DD or null. last_n_games=0 means season. include_ranks=true keeps API rank columns. Returns compact columns/rows, a dataset ID, source URLs and explicit errors. When NBA Stats is unavailable for a full-season request for named teams or the league, the backend may return a clearly labeled partial ESPN fallback; never represent it as the exact NBA Stats dataset.", filters),
   tool("get_nba_player_stats","Fetch actual NBA Stats player season/split stats. Same parameters as team stats; team_names=[] for all teams, player_names=[] for all players. Specify names (exact) and/or teams to keep results relevant. For league-wide rankings specify sort_by from NBA column names and descending; limit 1-100. All measures requested together are joined by PLAYER_ID.", {...filters, player_names:{type:"array",items:str},sort_by:nullable(str),descending:bool,limit:int}),
   tool("get_nba_game_logs","Retrieve actual NBA team or player game log rows (scores, box score stats, outcomes) for the given season/dates. team_names=[] returns league games by team; player_id=null means team game log. For a specific player use a confirmed NBA numeric PLAYER_ID. Limit 1-100, latest first. Returned GAME_ID is the NBA ID, not ESPN ID.", {season:str,season_type:filters.season_type,team_names:filters.team_names,player_id:nullable(int),date_from:filters.date_from,date_to:filters.date_to,limit:int}),
 ];
@@ -70,6 +70,7 @@ export function createNbaSession(fetcher:typeof fetch,env:(key:string)=>string|u
   const datasets=new Map<string,Dataset>();
   const cache=new Map<string,Promise<Row[]>>();
   let requests=0;
+  let espnFallbackUsed=false;
   async function query(endpoint:string, params:Record<string,string>, expected:string):Promise<Row[]> {
     const root=env("NBA_STATS_GATEWAY_URL")||"https://stats.nba.com/stats";
     const baseUrl=new URL(root.endsWith("/")?root:root+"/");
@@ -111,14 +112,14 @@ export function createNbaSession(fetcher:typeof fetch,env:(key:string)=>string|u
   // ESPN is already Kevai's schedule fallback. Its statistics have distinct
   // definitions and may not include all NBA.com fields; never label them NBA API values.
   async function espnTeamFallback(a:Record<string,unknown>,common:{Season:string;SeasonType:string;DateFrom:string;DateTo:string},teams:Set<string>,requested:string[],warnings:string[]) {
-    if(!teams.size||teams.size>6||a.last_n_games!==0||common.DateFrom||common.DateTo||!["PerGame","Totals"].includes(String(a.per_mode))||!["Regular Season","Playoffs"].includes(common.SeasonType))return null;
-    const selected=Object.entries(teamAbbr).filter(([abbr,name])=>teamMatches({TEAM_NAME:name},teams)).map(([abbr,name])=>({abbr,name,id:espnIds[abbr]}));
-    if(selected.length!==teams.size)return null;
+    if(espnFallbackUsed||a.last_n_games!==0||common.DateFrom||common.DateTo||!["PerGame","Totals"].includes(String(a.per_mode))||!["Regular Season","Playoffs"].includes(common.SeasonType))return null;
+    const selected=Object.entries(teamAbbr).filter(([,name])=>teamMatches({TEAM_NAME:name},teams)).map(([abbr,name])=>({abbr,name,id:espnIds[abbr]}));
+    if(teams.size&&selected.length!==teams.size)return null;
+    espnFallbackUsed=true;
     const year=Number(common.Season.slice(0,4))+1, seasonType=common.SeasonType==="Playoffs"?3:2;
-    const results=await Promise.allSettled(selected.map(async t=>{
-      if(++requests>12)throw Error("Data request budget exceeded.");
+    const fetchOne=async (t:typeof selected[number])=>{
       const url=`https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/${year}/types/${seasonType}/teams/${t.id}/statistics`;
-      const response=await fetcher(url,{headers:{Accept:"application/json"},redirect:"error",signal:AbortSignal.any([signal,AbortSignal.timeout(9_000)])});
+      const response=await fetcher(url,{headers:{Accept:"application/json"},redirect:"error",signal:AbortSignal.any([signal,AbortSignal.timeout(6_000)])});
       if(!response.ok)throw Error("ESPN returned HTTP "+response.status+".");
       const raw=await response.text();if(raw.length>2_000_000)throw Error("ESPN response too large.");
       const data=JSON.parse(raw);
@@ -141,12 +142,19 @@ export function createNbaSession(fetcher:typeof fetch,env:(key:string)=>string|u
       if(requested.includes("Misc")){add("PTS_PAINT",count("pointsInPaint"));add("FAST_BREAK_PTS",count("fastBreakPoints"));}
       if(Object.keys(row).length<3)throw Error("ESPN returned no matching requested metrics.");
       return {row,source:{title:"ESPN "+t.name+" season stats",url}};
-    }));
+    };
+    const results:PromiseSettledResult<Awaited<ReturnType<typeof fetchOne>>>[]=[];
+    // Bound fan-out to eight requests at a time, never repeat league fallback within a turn.
+    for(let i=0;i<selected.length;i+=8){
+      if(signal.aborted)break;
+      results.push(...await Promise.allSettled(selected.slice(i,i+8).map(fetchOne)));
+    }
     const rows:Row[]=[],sources:Dataset["sources"]=[];
     for(let i=0;i<results.length;i++){const r=results[i];if(r.status==="fulfilled"){rows.push(r.value.row);sources.push(r.value.source);}else warnings.push("ESPN "+selected[i].name+": "+errorMessage(r.reason));}
     if(!rows.length)return null;
+    if(rows.length<selected.length)warnings.push("ESPN returned "+rows.length+" of "+selected.length+" requested teams.");
     warnings.push("NBA.com Stats API was unavailable. This table uses ESPN season stats instead; only overlapping metrics are included, not the complete official NBA measure tables. ESPN percentage fields are percentage points, FTA_PER_FGA is a derived ratio. NBA ranks, opponent four factors, and unavailable metrics are omitted.");
-    return save("ESPN fallback — "+common.Season+" "+common.SeasonType+" · "+a.per_mode,rows,sources,warnings,6);
+    return save("ESPN fallback — "+common.Season+" "+common.SeasonType+" · "+a.per_mode,rows,sources,warnings,30);
   }
   async function run(name:string, args:string) {
     try {

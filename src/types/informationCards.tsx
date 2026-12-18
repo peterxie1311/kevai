@@ -42,7 +42,7 @@ export function validateCard(value: unknown): CardData {
     throw new Error("Invalid card title or text.");
   if (
     !Array.isArray(c.sources) ||
-    c.sources.length > 10 ||
+    c.sources.length > 32 ||
     c.sources.some((s) => !s || !url(s.url) || !string(s.title, 200))
   )
     throw new Error("Invalid card sources.");

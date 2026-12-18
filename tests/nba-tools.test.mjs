@@ -12,7 +12,7 @@ const dataset=(measure)=>{
   return {resultSets:[{name:"LeagueDashTeamStats",headers,rowSet:measure==="Advanced"?rows.reverse():rows}]};
 };
 const game={title:"Oklahoma City Thunder at Charlotte Hornets",startsAt:"2026-12-19T00:00:00Z",venue:"Arena"};
-function setup({failMeasure,mode="auto",supportsDataCards=true,invalid=false,allFail=false,espn=false}={}) {
+function setup({failMeasure,mode="auto",supportsDataCards=true,invalid=false,allFail=false,espn=false,league=false}={}) {
   const apiCalls=[],modelCalls=[];
   const handler=createHandler({env:key=>({SUPABASE_URL:"https://project.test",SUPABASE_ANON_KEY:"public",SUPABASE_SERVICE_ROLE_KEY:"service"}[key]),fetch:async(url,options)=>{
     url=String(url);
@@ -30,7 +30,7 @@ function setup({failMeasure,mode="auto",supportsDataCards=true,invalid=false,all
     }
     assert.equal(url,"https://api.openai.com/v1/responses");
     const payload=JSON.parse(options.body);modelCalls.push(payload);
-    if(modelCalls.length===1)return Response.json({id:"r1",status:"completed",output:[{type:"function_call",name:"get_nba_team_stats",call_id:"call-stats",arguments:JSON.stringify(invalid?{...common,season:"bad"}:common)}]});
+    if(modelCalls.length===1)return Response.json({id:"r1",status:"completed",output:[{type:"function_call",name:"get_nba_team_stats",call_id:"call-stats",arguments:JSON.stringify(invalid?{...common,season:"bad"}:league?{...common,team_names:[]}:common)}]});
     const toolOutput=payload.input.find(i=>i.type==="function_call_output"&&i.call_id==="call-stats");
     assert.ok(toolOutput);
     const data=JSON.parse(toolOutput.output);
@@ -81,4 +81,11 @@ test("ESPN fallback after NBA failure is labeled, bounded, and based on real res
   const res=await handler(req);assert.equal(res.status,200,await res.clone().text());
   const data=JSON.parse(modelCalls[1].input.find(i=>i.type==="function_call_output").output);
   assert.equal(data.ok,true);assert.match(data.title,/ESPN fallback/);assert.ok(data.warnings.some(w=>w.includes("not the complete official NBA")));assert.equal(data.rows[0][data.columns.indexOf("PTS")],120);
+});
+
+test("league fallback retrieves and includes all 30 teams in one card",async()=>{
+  const {handler,req}=setup({allFail:true,espn:true,league:true});
+  const res=await handler(req);assert.equal(res.status,200,await res.clone().text());
+  const card=JSON.parse((await res.json()).output[0].arguments);
+  assert.equal(card.table.rows.length,30);assert.equal(card.sources.length,30);
 });
